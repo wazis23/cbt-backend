@@ -26,5 +26,12 @@ class Handler extends ExceptionHandler
         $this->reportable(function (Throwable $e) {
             //
         });
+
+        // 🔥 HANDLE AUTH ERROR (SANCTUM / API)
+        $this->renderable(function (\Illuminate\Auth\AuthenticationException $e, $request) {
+            return response()->json([
+                'error' => 'Unauthenticated'
+            ], 401);
+        });
     }
 }

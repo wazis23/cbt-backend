@@ -12,23 +12,20 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('exam_attempt_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('question_id')->constrained()->cascadeOnDelete();
+
+            // 🔥 FIX DI SINI
+            $table->foreignId('question_id')
+                ->constrained('question_banks')
+                ->cascadeOnDelete();
 
             $table->text('answer')->nullable();
 
             $table->timestamps();
 
-            // 🔥 prevent duplicate answer
             $table->unique(['exam_attempt_id','question_id']);
 
-            /*
-            |--------------------------------------------------------------------------
-            | 🔥 INDEX (WAJIB)
-            |--------------------------------------------------------------------------
-            */
-
-            $table->index('exam_attempt_id'); // resume, scoring
-            $table->index('question_id');     // join ke question
+            // 🔥 INDEX
+            $table->index(['exam_attempt_id', 'question_id']);
         });
     }
 

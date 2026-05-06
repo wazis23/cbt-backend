@@ -11,11 +11,17 @@ return new class extends Migration
         Schema::create('courses', function (Blueprint $table) {
             $table->id();
 
-            $table->foreignId('subject_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('class_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('teacher_id')->constrained('users')->cascadeOnDelete();
+            $table->string('name');
+            $table->string('code')->unique();
 
-            $table->string('name'); // custom nama course
+            // 🔥 class manual (bukan FK)
+            $table->string('class');
+
+            $table->text('description')->nullable();
+
+            // 🔥 active / hidden
+            $table->boolean('is_active')->default(true);
+
             $table->timestamps();
         });
     }

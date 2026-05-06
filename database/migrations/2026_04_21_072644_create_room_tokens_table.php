@@ -9,19 +9,72 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('room_tokens', function (Blueprint $table) {
+
             $table->id();
 
-            $table->foreignId('room_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('exam_session_id')->constrained()->cascadeOnDelete();
+            /*
+            |--------------------------------------------------------------------------
+            | RELATION
+            |--------------------------------------------------------------------------
+            */
 
-            $table->string('token');
+            $table->foreignId('room_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->foreignId('exam_session_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
+            /*
+            |--------------------------------------------------------------------------
+            | TOKEN
+            |--------------------------------------------------------------------------
+            */
+
+            $table->string('token', 10);
+
+            /*
+            |--------------------------------------------------------------------------
+            | SECURITY
+            |--------------------------------------------------------------------------
+            */
+
+            // 🔥 token aktif / tidak
+            $table->boolean('is_active')
+                ->default(true);
+
+            // 🔥 siapa generate
+            $table->foreignId('generated_by')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
+
+            /*
+            |--------------------------------------------------------------------------
+            | EXPIRED
+            |--------------------------------------------------------------------------
+            */
+
             $table->timestamp('expired_at');
 
             $table->timestamps();
 
-            // 🔥 INDEX
+            /*
+            |--------------------------------------------------------------------------
+            | INDEX
+            |--------------------------------------------------------------------------
+            */
+
             $table->index('token');
+
+            $table->index('room_id');
+
+            $table->index('exam_session_id');
+
             $table->index('expired_at');
+
+            $table->index('is_active');
         });
     }
 

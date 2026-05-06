@@ -79,41 +79,46 @@ class User extends Authenticatable
 
     /*
     |--------------------------------------------------------------------------
-    | RELATIONS - CBT SYSTEM
+    | RELATIONS - COURSE SYSTEM (UPDATED 🔥)
     |--------------------------------------------------------------------------
     */
 
-    // Guru → course yang dia ajar
+    // 🔥 semua course (guru & siswa via pivot)
+    public function courses()
+    {
+        return $this->belongsToMany(\App\Models\Course::class)
+            ->withPivot(['role','is_active','joined_at'])
+            ->withTimestamps();
+    }
+
+    // 🔥 course sebagai guru utama (teacher_id)
     public function coursesTeaching()
     {
-        return $this->hasMany(Course::class, 'teacher_id');
-    }
-
-    // Siswa → enrollment
-    public function enrollments()
-    {
-        return $this->hasMany(Enrollment::class, 'student_id');
-    }
-
-    // Siswa → attempt ujian
-    public function examAttempts()
-    {
-        return $this->hasMany(ExamAttempt::class, 'student_id');
+        return $this->hasMany(\App\Models\Course::class, 'teacher_id');
     }
 
     /*
     |--------------------------------------------------------------------------
-    | PROCTOR SYSTEM (IMPORTANT)
+    | EXAM SYSTEM
     |--------------------------------------------------------------------------
     */
 
-    // assignment proktor (bukan role)
-    public function proctorAssignments()
+    public function examAttempts()
     {
-        return $this->hasMany(RoomProctor::class);
+        return $this->hasMany(\App\Models\ExamAttempt::class, 'student_id');
     }
 
-    // cek apakah user proktor di ujian tertentu
+    /*
+    |--------------------------------------------------------------------------
+    | PROCTOR SYSTEM
+    |--------------------------------------------------------------------------
+    */
+
+    public function proctorAssignments()
+    {
+        return $this->hasMany(\App\Models\RoomProctor::class);
+    }
+
     public function isProctorInExam($examSessionId)
     {
         return $this->proctorAssignments()
@@ -121,13 +126,14 @@ class User extends Authenticatable
             ->exists();
     }
 
-    public function attempts()
-    {
-        return $this->hasMany(\App\Models\ExamAttempt::class, 'student_id');
-    }
+    /*
+    |--------------------------------------------------------------------------
+    | CLASS (OPTIONAL)
+    |--------------------------------------------------------------------------
+    */
 
-    public function class()
+    public function schoolClass()
     {
-        return $this->belongsTo(\App\Models\Classes::class);
+        return $this->belongsTo(\App\Models\Classes::class, 'class_id');
     }
 }

@@ -18,12 +18,51 @@ return new class extends Migration
             $table->timestamp('start_time');
             $table->timestamp('end_time');
 
-            // 🔥 FITUR BARU
-            $table->integer('max_attempt')->default(1); // berapa kali boleh ujian
-            $table->enum('score_rule', ['highest','last'])->default('highest');
-            $table->boolean('show_score')->default(true); // tampilkan nilai atau tidak
-            $table->boolean('is_active')->default(true);
+            /*
+            |--------------------------------------------------------------------------
+            | CBT SETTINGS
+            |--------------------------------------------------------------------------
+            */
 
+            // 🔥 berapa kali boleh ujian
+            $table->integer('max_attempt')
+                ->default(1);
+
+            // 🔥 score tertinggi / terakhir
+            $table->enum('score_rule', [
+                'highest',
+                'last'
+            ])->default('highest');
+
+            // 🔥 tampilkan score ke siswa
+            $table->boolean('show_score')
+                ->default(true);
+
+            // 🔥 exam aktif / tidak
+            $table->boolean('is_active')
+                ->default(true);
+
+            /*
+            |--------------------------------------------------------------------------
+            | SCORING SYSTEM
+            |--------------------------------------------------------------------------
+            |
+            | auto   = nilai dibagi rata
+            | manual = nilai tiap soal
+            |
+            */
+
+            $table->enum('scoring_mode', [
+                'auto',
+                'manual'
+            ])->default('auto');
+
+            // 🔥 total nilai ujian
+            $table->decimal(
+                'max_score',
+                8,
+                2
+            )->default(100);
             $table->timestamps();
 
             // 🔥 INDEX

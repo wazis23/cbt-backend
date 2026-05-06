@@ -12,6 +12,12 @@ class Answer extends Model
         'answer'
     ];
 
+    /*
+    |--------------------------------------------------
+    | RELATIONS
+    |--------------------------------------------------
+    */
+
     public function attempt()
     {
         return $this->belongsTo(ExamAttempt::class, 'exam_attempt_id');
@@ -19,6 +25,6 @@ class Answer extends Model
 
     public function question()
     {
-        return $this->belongsTo(\App\Models\Question::class);
+        return $this->belongsTo(QuestionBank::class, 'question_id');
     }
 }

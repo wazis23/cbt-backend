@@ -7,34 +7,36 @@ use Illuminate\Database\Eloquent\Model;
 class Course extends Model
 {
     protected $fillable = [
-        'subject_id',
-        'class_id',
-        'teacher_id',
-        'name'
+        'name',
+        'code',
+        'class',
+        'description',
+        'is_active'
     ];
 
-    public function subject()
+    /*
+    |--------------------------------------------------------------------------
+    | RELATION
+    |-------------------------------------------------------------------------- 
+    */
+
+    // 🔥 semua user dalam course (guru & siswa)
+    public function users()
     {
-        return $this->belongsTo(Subject::class);
+        return $this->belongsToMany(User::class)
+            ->withPivot(['role','is_active','joined_at'])
+            ->withTimestamps();
     }
 
-    public function class()
+    // 🔥 hanya siswa
+    public function students()
     {
-        return $this->belongsTo(ClassModel::class);
+        return $this->users()->wherePivot('role', 'siswa');
     }
 
-    public function teacher()
+    // 🔥 hanya guru
+    public function teachers()
     {
-        return $this->belongsTo(User::class, 'teacher_id');
-    }
-
-    public function enrollments()
-    {
-        return $this->hasMany(Enrollment::class);
-    }
-
-    public function examSessions()
-    {
-        return $this->hasMany(ExamSession::class);
+        return $this->users()->wherePivot('role', 'guru');
     }
 }
